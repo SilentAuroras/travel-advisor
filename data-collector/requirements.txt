@@ -1,0 +1,9 @@
+azure-functions
+date
+datetime
+flask
+numpy
+openmeteo-requests
+pandas
+requests-cache
+retry-requests
