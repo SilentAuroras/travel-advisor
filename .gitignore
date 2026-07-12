@@ -19,8 +19,8 @@ terraform.rc
 .venv
 *_pycache_*
 
-# PyCharm
-.idea/
+# IDE
+.vscode
 
 # Mac
 .DS_Store
