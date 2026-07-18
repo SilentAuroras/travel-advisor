@@ -1,4 +1,7 @@
+azure-cosmos
 azure-functions
+azure-identity
+azure-storage-queue
 date
 datetime
 flask

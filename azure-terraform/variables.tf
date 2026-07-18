@@ -11,3 +11,9 @@ variable "resource_group_name" {
 variable "account_replication_type" {
   type = string
 }
+variable "queue_name" {
+  type = string
+}
+variable "database_name" {
+  type = string
+}

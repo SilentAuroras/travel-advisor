@@ -34,6 +34,7 @@ location = ""
 account_tier = ""
 resource_group_name = ""
 account_replication_type = ""
+queue_name = ""
 ```
 
 ## 2. Deploy Azure Infrastructure
@@ -53,9 +54,3 @@ This creates:
 - Cosmos DB account: `travel-advisor-cosmosdb`
 - Cosmos DB Mongo database: `travel-advisor-db`
 - Linux Function App: `travel-advisor-function`
-
-### 3. Deploy Function App Code
-From the `webapp/` directory:
-```bash
-func azure functionapp publish travel-advisor-function --python
-```
