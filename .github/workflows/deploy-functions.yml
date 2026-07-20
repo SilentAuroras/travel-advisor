@@ -52,7 +52,8 @@ jobs:
     # Workflow permissions
     permissions:
       id-token: write
-    
+      contents: read
+
     # Define steps
     steps:
 
@@ -88,7 +89,8 @@ jobs:
     # Workflow permissions
     permissions:
       id-token: write
-    
+      contents: read
+
     # Define steps
     steps:
 
@@ -124,6 +126,7 @@ jobs:
     # Workflow permissions
     permissions:
       id-token: write
+      contents: read
     
     # Define steps
     steps:
