@@ -2,7 +2,7 @@
 resource "azurerm_service_plan" "travel_advisor_plan" {
   name                = "travel-advisor-plan"
   os_type             = "Linux"
-  sku_name            = "FC1"
+  sku_name            = "Y1"
   location            = var.location
   resource_group_name = var.resource_group_name
 
@@ -12,11 +12,51 @@ resource "azurerm_service_plan" "travel_advisor_plan" {
   ]
 }
 
-# Function app
-resource "azurerm_linux_function_app" "travel_advisor_function" {
-  name                = "travel-advisor-function"
+# Function app - data analyzer
+resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
+  name                = "travel-advisor-data-analyzer"
   location            = var.location
   resource_group_name = var.resource_group_name
+
+  # Public access
+  public_network_access_enabled = false
+  
+  # Service plan pull from above
+  service_plan_id = azurerm_service_plan.travel_advisor_plan.id
+
+  # Storage account and key
+  storage_account_name = azurerm_storage_account.travel_advisor_account.name
+  storage_account_access_key = azurerm_storage_account.travel_advisor_account.primary_access_key
+
+  # Wait for service plan
+  depends_on = [
+    azurerm_service_plan.travel_advisor_plan,
+    azurerm_storage_account.travel_advisor_account
+  ]
+
+  # Environment settings for connections
+  app_settings = {
+    "QUEUE_NAME" = var.queue_name,
+    "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
+    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name
+  }
+
+  # Site config - set python version 3.11
+  site_config {
+    application_stack {
+      python_version = "3.11"
+    }
+  }
+}
+
+# Function app - data collector
+resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
+  name                = "travel-advisor-data-collector"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  # Public access
+  public_network_access_enabled = false
 
   # Service plan pull from above
   service_plan_id = azurerm_service_plan.travel_advisor_plan.id
@@ -30,6 +70,48 @@ resource "azurerm_linux_function_app" "travel_advisor_function" {
     azurerm_service_plan.travel_advisor_plan,
     azurerm_storage_account.travel_advisor_account
   ]
+
+  # Environment settings for connections
+  app_settings = {
+    "QUEUE_NAME" = var.queue_name,
+    "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
+    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name
+  }
+
+  # Site config - set python version 3.11
+  site_config {
+    application_stack {
+      python_version = "3.11"
+    }
+  }
+}
+
+# Function app - webapp
+resource "azurerm_linux_function_app" "travel-advisor-webapp" {
+  name                = "travel-advisor-webapp"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+
+  # Public access
+  public_network_access_enabled = true
+
+  # Service plan pull from above
+  service_plan_id = azurerm_service_plan.travel_advisor_plan.id
+
+  # Storage account and key
+  storage_account_name = azurerm_storage_account.travel_advisor_account.name
+  storage_account_access_key = azurerm_storage_account.travel_advisor_account.primary_access_key
+
+  # Wait for service plan
+  depends_on = [
+    azurerm_service_plan.travel_advisor_plan,
+    azurerm_storage_account.travel_advisor_account
+  ]
+
+  # Environment settings for connections
+  app_settings = {
+    "QUEUE_NAME" = var.queue_name
+  }
 
   # Site config - set python version 3.11
   site_config {

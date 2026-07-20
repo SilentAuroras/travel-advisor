@@ -65,7 +65,7 @@ jobs:
       - name: Deploy webapp
         uses: Azure/functions-action@v1
         with:
-          app-name: travel_advisor_webapp
+          app-name: travel-advisor-webapp
           package: webapp
       
       # Logout
@@ -95,7 +95,7 @@ jobs:
       - name: Deploy data-collector
         uses: Azure/functions-action@v1
         with:
-          app-name: travel_advisor_data_collector
+          app-name: travel-advisor-data-collector
           package: data-collector
 
       # Logout
@@ -125,7 +125,7 @@ jobs:
       - name: Deploy data-analyzer
         uses: Azure/functions-action@v1
         with:
-          app-name: travel_advisor_data_analyzer
+          app-name: travel-advisor-data-analyzer
           package: data-analyzer
       
       # Logout
