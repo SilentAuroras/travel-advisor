@@ -13,11 +13,15 @@ This repository create the following:
 - `data-analyzer/` - Data analyzer script for combining travel considerations
 - `tests/` - Unit tests for all modules
 
+Rough architecture is as follows:
+![architecture](screenshots/project_architecture.png)
+
 ## Prerequisites
 - Python 3.11+
 - Azure CLI
 - Azure Functions Core Tools
 - Terraform
+- Azure App Registration
 
 ## Run Unit Tests
 From the repository root run:
@@ -41,7 +45,6 @@ queue_name = ""
 
 From the `azure-terraform/` directory:
 ```bash
-cd azure-terraform
 terraform init
 terraform plan
 terraform apply
@@ -54,3 +57,7 @@ This creates:
 - Cosmos DB account: `travel-advisor-cosmosdb`
 - Cosmos DB Mongo database: `travel-advisor-db`
 - Linux Function App: `travel-advisor-function`
+
+## 3. Functions deployed via GitHub Actions
+- Add the app registration as contributor for the resource group
+- Current setup deploys Azure function code via GitHub actions as defined in [deploy-functions.yml](.github/workflows/deploy-functions.yml)
