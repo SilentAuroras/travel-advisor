@@ -13,7 +13,7 @@ app = func.FunctionApp()
 @app.function_name(name="data_collector")
 @app.queue_trigger(arg_name="msg", queue_name="%QUEUE_NAME%", connection="AzureWebJobsStorage")
 @app.cosmos_db_output(arg_name="outputRecord", database_name="%DATABASE_NAME%", container_name="%CONTAINER_NAME%", connection="CosmosDBConnection")
-def poll_queue(msg: func.QueueMessage, documents: func.Out[func.Document]):
+def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[func.Document]):
 
     # Pull messages from the queue
     month = msg.get_body().decode('utf-8')
@@ -30,4 +30,4 @@ def poll_queue(msg: func.QueueMessage, documents: func.Out[func.Document]):
     }
 
     # Write to CosmosDB
-    documents.set(func.Document.from_dict(month_record))
+    outputRecord.set(func.Document.from_dict(month_record))
