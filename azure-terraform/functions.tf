@@ -36,9 +36,10 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
 
   # Environment settings for connections
   app_settings = {
-    "QUEUE_NAME" = var.queue_name,
+    "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
     "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
-    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name
+    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
+    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_mongodb_connection_string
   }
 
   # Site config - set python version 3.11
@@ -73,9 +74,10 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
 
   # Environment settings for connections
   app_settings = {
-    "QUEUE_NAME" = var.queue_name,
+    "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
     "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
-    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name
+    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
+    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_mongodb_connection_string
   }
 
   # Site config - set python version 3.11
@@ -110,7 +112,7 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
 
   # Environment settings for connections
   app_settings = {
-    "QUEUE_NAME" = var.queue_name
+    "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name
   }
 
   # Site config - set python version 3.11
