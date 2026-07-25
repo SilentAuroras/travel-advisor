@@ -36,6 +36,13 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
 
   # Environment settings for connections
   app_settings = {
+
+    # Build options
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
+    "ENABLE_ORYX_BUILD" = "true"
+    "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
+
+    # Env variables for functions
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
     "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
     "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
@@ -74,6 +81,13 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
 
   # Environment settings for connections
   app_settings = {
+
+    # Build options
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
+    "ENABLE_ORYX_BUILD" = "true"
+    "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
+
+    # Env variables for functions
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
     "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
     "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
@@ -112,6 +126,13 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
 
   # Environment settings for connections
   app_settings = {
+
+    # Build options
+    "ENABLE_ORYX_BUILD" = "true"
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "true"
+    "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
+
+    # Env variables for functions
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name
   }
 
