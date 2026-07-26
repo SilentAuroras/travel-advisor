@@ -10,7 +10,6 @@ from consumers.weather import weather_summary
 app = func.FunctionApp()
 
 # Queue triggered function
-@app.route("data_collector")
 @app.function_name(name="data_collector")
 @app.queue_trigger(arg_name="msg", queue_name="%QUEUE_NAME%", connection="AzureWebJobsStorage")
 @app.cosmos_db_output(arg_name="outputRecord", database_name="%DATABASE_NAME%", container_name="%CONTAINER_NAME%", connection="CosmosDBConnection")
