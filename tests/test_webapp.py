@@ -7,11 +7,11 @@ import azure.functions as func
 
 # Fix path for webapp imports
 root = Path(__file__).resolve().parents[1]
-webapp_root = root / 'webapp'
+webapp_root = root
 sys.path.insert(0, str(webapp_root))
 
 # Import webapp
-from function_app import main, submit, echo_user_input, health_check
+from webapp.function_app import main, submit, echo_user_input, health_check
 
 # Deifne unittest class for webapp
 class TestWebapp(unittest.TestCase):
