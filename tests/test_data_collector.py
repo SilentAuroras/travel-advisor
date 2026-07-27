@@ -144,7 +144,7 @@ class TestCollector(unittest.TestCase):
         document = out.set.call_args.args[0]
 
         # Document check
-        self.assertIsInstance(document, func.Document)
+        self.assertIsInstance(document, dict)
 
         # Print
         print(f'[TEST] - Collector - Written to and from queue: {document}')
