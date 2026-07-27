@@ -1,5 +1,6 @@
 # Azure Imports
 import azure.functions as func
+import json
 import logging
 
 # Import custom consumers
@@ -12,7 +13,7 @@ app = func.FunctionApp()
 # Queue triggered function
 @app.queue_trigger(arg_name="msg", queue_name="%QUEUE_NAME%", connection="AzureWebJobsStorage")
 @app.cosmos_db_output(arg_name="outputRecord", database_name="%DATABASE_NAME%", container_name="%CONTAINER_NAME%", connection="CosmosDBConnection")
-def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[dict]):
+def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[str]):
 
     try:
 
@@ -33,8 +34,11 @@ def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[dict]):
             "monthly_weather": weather_summary(month),
         }
 
+        # Convert to json for cosmosdb
+        record = json.dumps(month_record, default=str)
+
         # Write to CosmosDB
-        outputRecord.set(month_record)
+        outputRecord.set(record)
 
         # Log the month from queue
         logging.info(f'Python queue trigger function processed a queue item: {month}')
