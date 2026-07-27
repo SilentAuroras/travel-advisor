@@ -43,10 +43,11 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
     "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
 
     # Env variables for functions
+    "AzureWebJobsStorage" = azurerm_storage_account.travel_advisor_account.primary_connection_string,
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
-    "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
-    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
-    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_mongodb_connection_string
+    "DATABASE_NAME" = azurerm_cosmosdb_sql_database.travel_advisor_cosmosdb.name,
+    "CONTAINER_NAME" = azurerm_cosmosdb_sql_container.travel_advisor_container.name,
+    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_sql_connection_string
   }
 
   # Site config - set python version 3.11
@@ -88,10 +89,11 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
     "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
 
     # Env variables for functions
+    "AzureWebJobsStorage" = azurerm_storage_account.travel_advisor_account.primary_connection_string,
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name,
-    "DATABASE_NAME" = azurerm_cosmosdb_mongo_database.travel_advisor_db.name,
-    "CONTAINER_NAME" = azurerm_cosmosdb_mongo_collection.travel_advisor_collection.name,
-    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_mongodb_connection_string
+    "DATABASE_NAME" = azurerm_cosmosdb_sql_database.travel_advisor_cosmosdb.name,
+    "CONTAINER_NAME" = azurerm_cosmosdb_sql_container.travel_advisor_container.name,
+    "CosmosDBConnection" = azurerm_cosmosdb_account.travel_advisor_cosmosdb.primary_sql_connection_string
   }
 
   # Site config - set python version 3.11
@@ -133,6 +135,7 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
     "AzureWebJobsFeatureFlags" = "EnableWorkerIndexing"
 
     # Env variables for functions
+    "AzureWebJobsStorage" = azurerm_storage_account.travel_advisor_account.primary_connection_string,
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name
   }
 

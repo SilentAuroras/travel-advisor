@@ -18,6 +18,9 @@ def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[dict]):
     # Pull messages from the queue
     queue_resp = msg.get_body().decode('utf-8')
 
+    # Log message from queue
+    logging.info(f'Received message from queue: {queue_resp}')
+
     # Force int
     month = int(queue_resp)
 

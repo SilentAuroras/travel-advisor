@@ -5,9 +5,6 @@ resource "azurerm_cosmosdb_account" "travel_advisor_cosmosdb" {
   location            = var.location
   resource_group_name = var.resource_group_name
 
-  # Use mongodb
-  kind = "MongoDB"
-
   # Enable free tier requests
   free_tier_enabled   = true
 
@@ -29,33 +26,18 @@ resource "azurerm_cosmosdb_account" "travel_advisor_cosmosdb" {
   }
 }
 
-# CosmosDB database - nosql mongo
-resource "azurerm_cosmosdb_mongo_database" "travel_advisor_db" {
-  name                = var.database_name
-  account_name        = azurerm_cosmosdb_account.travel_advisor_cosmosdb.name
+# CosmosDB - SQL
+resource "azurerm_cosmosdb_sql_database" "travel_advisor_cosmosdb" {
+  name                = "travel_advisor_cosmosdb"
   resource_group_name = var.resource_group_name
-
-  # Wait for account creation
-  depends_on = [
-    azurerm_cosmosdb_account.travel_advisor_cosmosdb
-  ]
+  account_name        = azurerm_cosmosdb_account.travel_advisor_cosmosdb.name
 }
 
-# Collection used for connection settings
-resource "azurerm_cosmosdb_mongo_collection" "travel_advisor_collection" {
-  name                = "travel-advisor-collection"
-  account_name        = azurerm_cosmosdb_account.travel_advisor_cosmosdb.name
-  database_name       = azurerm_cosmosdb_mongo_database.travel_advisor_db.name
+# CosmosDB - SQL Container
+resource "azurerm_cosmosdb_sql_container" "travel_advisor_container" {
+  name                = "travel_advisor_container"
   resource_group_name = var.resource_group_name
-
-  # Wait for db creation
-  depends_on = [
-    azurerm_cosmosdb_mongo_database.travel_advisor_db
-  ]
-
-  # Required index
-  index {
-    keys   = ["_id"]
-    unique = true
-  }
+  account_name        = azurerm_cosmosdb_account.travel_advisor_cosmosdb.name
+  database_name       = azurerm_cosmosdb_sql_database.travel_advisor_cosmosdb.name
+  partition_key_paths = ["/month"]
 }
