@@ -5,7 +5,7 @@ azure-storage-queue
 flask
 flask_sqlalchemy
 numpy
-openmeteo-requests
+openmeteo_requests
 pandas
 requests-cache
 retry-requests
