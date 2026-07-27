@@ -10,30 +10,36 @@ from consumers.weather import weather_summary
 app = func.FunctionApp()
 
 # Queue triggered function
-@app.function_name(name="data_collector")
 @app.queue_trigger(arg_name="msg", queue_name="%QUEUE_NAME%", connection="AzureWebJobsStorage")
 @app.cosmos_db_output(arg_name="outputRecord", database_name="%DATABASE_NAME%", container_name="%CONTAINER_NAME%", connection="CosmosDBConnection")
 def poll_queue(msg: func.QueueMessage, outputRecord: func.Out[dict]):
 
-    # Pull messages from the queue
-    queue_resp = msg.get_body().decode('utf-8')
+    try:
 
-    # Log message from queue
-    logging.info(f'Received message from queue: {queue_resp}')
+        # Pull messages from the queue
+        queue_resp = msg.get_body().decode('utf-8')
 
-    # Force int
-    month = int(queue_resp)
+        # Log message from queue
+        logging.info(f'Received message from queue: {queue_resp}')
 
-    # Iterate over messages and call consumers, create dictionary
-    month_record = {
-        "id": str(month),
-        "month": month,
-        "holiday_str": holiday_summary(month),
-        "monthly_weather": weather_summary(month),
-    }
+        # Force int
+        month = int(queue_resp)
 
-    # Write to CosmosDB
-    outputRecord.set(month_record)
+        # Iterate over messages and call consumers, create dictionary
+        month_record = {
+            "id": str(month),
+            "month": month,
+            "holiday_str": holiday_summary(month),
+            "monthly_weather": weather_summary(month),
+        }
 
-    # Log the month from queue
-    logging.info(f'Python queue trigger function processed a queue item: {month}')
+        # Write to CosmosDB
+        outputRecord.set(month_record)
+
+        # Log the month from queue
+        logging.info(f'Python queue trigger function processed a queue item: {month}')
+
+    except Exception as e:
+
+        # Logging error
+        logging.error("Error parsing queue item")
