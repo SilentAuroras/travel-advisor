@@ -34,6 +34,11 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
     azurerm_storage_account.travel_advisor_account
   ]
 
+  # Do not change github actions settings
+  lifecycle {
+    ignore_changes = [ app_settings ]
+  }
+
   # Environment settings for connections
   app_settings = {
 
@@ -79,6 +84,11 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
     azurerm_service_plan.travel_advisor_plan,
     azurerm_storage_account.travel_advisor_account
   ]
+
+  # Do not change github actions settings
+  lifecycle {
+    ignore_changes = [ app_settings ]
+  }
 
   # Environment settings for connections
   app_settings = {
@@ -126,6 +136,11 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
     azurerm_storage_account.travel_advisor_account
   ]
 
+  # Do not change github actions settings
+  lifecycle {
+    ignore_changes = [ app_settings ]
+  }
+  
   # Environment settings for connections
   app_settings = {
 

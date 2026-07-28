@@ -17,7 +17,7 @@ def weather_summary(month):
     end = date(year, int(month), end_date)
 
     # Setup cache and client
-    cache = requests_cache.CachedSession('.cache', expire_after=300)
+    cache = requests_cache.CachedSession(backend='memory', expire_after=300)
     retry_session = retry(cache, retries=3, backoff_factor=0.2)
 
     # Setup openmeteo client
