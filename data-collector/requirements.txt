@@ -3,9 +3,9 @@ azure-functions
 azure-identity
 azure-storage-queue
 flask
-flask_sqlalchemy
+Flask-SQLAlchemy
 numpy
-openmeteo_requests
+openmeteo-requests
 pandas
 requests-cache
 retry-requests
