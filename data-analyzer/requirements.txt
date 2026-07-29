@@ -1,2 +1,5 @@
+azure-cosmos
 azure-functions
+azure-identity
 flask
+pandas
