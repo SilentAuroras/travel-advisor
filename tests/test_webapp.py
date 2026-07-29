@@ -1,5 +1,5 @@
+import importlib.util
 import unittest
-import sys
 from pathlib import Path
 
 # Azure imports
@@ -7,11 +7,16 @@ import azure.functions as func
 
 # Fix path for webapp imports
 root = Path(__file__).resolve().parents[1]
-webapp_root = root
-sys.path.insert(0, str(webapp_root))
+webapp_root = root / "webapp" / "function_app.py"
+spec = importlib.util.spec_from_file_location("webapp_function_app", webapp_root)
+webapp_modules = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(webapp_modules)
 
-# Import webapp
-from webapp.function_app import main, submit, echo_user_input, health_check
+# Import webapp functions
+main = webapp_modules.main
+submit = webapp_modules.submit
+echo_user_input = webapp_modules.echo_user_input
+health_check = webapp_modules.health_check
 
 # Deifne unittest class for webapp
 class TestWebapp(unittest.TestCase):

@@ -1,5 +1,5 @@
+import importlib.util
 import unittest
-import sys
 from pathlib import Path
 
 # Azure imports
@@ -7,11 +7,13 @@ import azure.functions as func
 
 # Fix import path for data analyzer
 root = Path(__file__).resolve().parents[1]
-data_analyzer = root / 'data-analyzer'
-sys.path.insert(0, str(data_analyzer))
+data_analyzer = root / 'data-analyzer' / "function_app.py"
+spec = importlib.util.spec_from_file_location("analyzer_function_app", data_analyzer)
+data_analyzer_modules = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(data_analyzer_modules)
 
-# Import data analyzer
-from function_app import get_table
+# Import data analyzer functions
+get_table = data_analyzer_modules.get_table
 
 # Define unittest class for data-analyzer
 class TestAnalyzer(unittest.TestCase):
