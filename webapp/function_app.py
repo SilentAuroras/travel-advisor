@@ -1,5 +1,7 @@
 import logging
 import os
+import requests
+import time
 from urllib.parse import parse_qs
 
 # Azure imports
@@ -7,6 +9,9 @@ import azure.functions as func
 
 # Define app and allow anonymous access
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
+
+# Analyzer url from env
+ANALYZER_HOST = os.getenv("ANALYZER_HOST")
 
 # Default route for index
 @app.route(route="", methods=['GET'])
@@ -38,10 +43,55 @@ def submit(req: func.HttpRequest, msg: func.Out[str]) -> func.HttpResponse:
     # Logging
     logging.info(f'Month {input_month} added to the queue')
 
-    # TODO - call analyzer and return table
+    # Quick sleep
+    time.sleep(1)
 
-    # Return response
-    return func.HttpResponse("ok")
+    # Call analyzer
+    try:
+        response = requests.get(f"https://{ANALYZER_HOST}/get_table/{input_month}")
+        payload = response.json()
+
+        # Parse response and return html table
+        html = f"""
+        <html>
+            <head></head>
+            <body>
+                You selected the month: {payload["month"]}
+                
+                Statistics:
+                <table>
+                    <tr>
+                        <th>month</th>
+                        <th>holiday_str</th>
+                        <th>monthly_weather.avg_daily_temperature_2m_min</th>
+                        <th>monthly_weather.avg_daily_temperature_2m_max</th>
+                        <th>monthly_weather.avg_daily_daylight_duration</th>
+                        <th>monthly_weather.avg_daily_precipitation_sum</th>
+                    </tr>
+                    <tr>
+                        <th>{payload["month"]}</th>
+                        <th>{payload["holiday_str"]}</th>
+                        <th>{payload["monthly_weather.avg_daily_temperature_2m_min"]}</th>
+                        <th>{payload["monthly_weather.avg_daily_temperature_2m_max"]}</th>
+                        <th>{payload["monthly_weather.avg_daily_daylight_duration"]}</th>
+                        <th>{payload["monthly_weather.avg_daily_precipitation_sum"]}</th>
+                    </tr>
+                </table>
+            </body>
+        </html>
+        """
+
+        # Return response and table
+        return func.HttpResponse(html, mimetype="text/html")
+
+    # Catch error
+    except Exception as e:
+
+        # Log error
+        logging.error(f"Error calling analyzer function: {e}")
+
+        # Simple response
+        return func.HttpResponse("Error calling data analyzer", status_code=500)
 
 # Echo user input route for testing - not routed by default by index.html
 @app.route(route="echo_user_input", methods=["POST"])

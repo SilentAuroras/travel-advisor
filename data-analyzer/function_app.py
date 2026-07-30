@@ -61,7 +61,19 @@ def get_table(req: func.HttpRequest) -> func.HttpResponse:
 
     # Clean up response and flatten json
     df = pd.json_normalize(record)
-    result = df.to_dict(orient="records")[0]
+
+    # Filter returned df
+    df_subset = df[[
+        'month',
+        'holiday_str',
+        "monthly_weather.avg_daily_temperature_2m_min",
+        "monthly_weather.avg_daily_temperature_2m_max",
+        "monthly_weather.avg_daily_daylight_duration",
+        "monthly_weather.avg_daily_precipitation_sum"
+    ]]
+
+    # Convert do dictionary
+    result = df_subset.to_dict(orient="records")[0]
 
     # Return response
     return func.HttpResponse(

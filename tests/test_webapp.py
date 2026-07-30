@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+from unittest import mock
 from pathlib import Path
 
 # Azure imports
@@ -18,7 +19,7 @@ submit = webapp_modules.submit
 echo_user_input = webapp_modules.echo_user_input
 health_check = webapp_modules.health_check
 
-# Deifne unittest class for webapp
+# Define unittest class for webapp
 class TestWebapp(unittest.TestCase):
 
     # Define month
@@ -44,7 +45,27 @@ class TestWebapp(unittest.TestCase):
         print(f'[TEST] - Webapp - main: {response.status_code}')
 
     # Submit
-    # TODO
+    def test_submit(self):
+
+        # Define request
+        req = func.HttpRequest(
+            method = "POST",
+            body = b'month=5',
+            url = '/submit',
+            params={'month': self.month}
+        )
+
+        # Mock message
+        msg = mock.Mock()
+
+        # Call submit function
+        response = submit(req, msg)
+
+        # Check status 500 - since can not connect to analyzer
+        self.assertEqual(response.status_code, 500)
+
+        # print
+        print(f'[TEST] - Webapp - submit: {response.status_code}')
 
     # Echo user input
     def test_echo_user_input(self):
