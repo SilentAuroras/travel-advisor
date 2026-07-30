@@ -8,7 +8,7 @@ from consumers.holidays import holiday_summary
 from consumers.weather import weather_summary
 
 # Define azure function
-app = func.FunctionApp()
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 # Queue triggered function
 @app.queue_trigger(arg_name="msg", queue_name="%QUEUE_NAME%", connection="AzureWebJobsStorage")
