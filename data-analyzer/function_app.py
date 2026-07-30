@@ -22,8 +22,12 @@ def get_table(req: func.HttpRequest) -> func.HttpResponse:
     # Parse month from parameter
     month = req.route_params.get("month")
 
-    # Cast
-    month = int(month)
+    # Cast as int
+    try:
+        month = int(month)
+
+    except (TypeError, ValueError):
+        return func.HttpResponse("Invalid month provided", status_code=400)
 
     # Check type for month and in proper range
     if type(month) is not int or (month not in range(1, 13)):
