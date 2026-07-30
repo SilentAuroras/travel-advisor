@@ -19,7 +19,7 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
   resource_group_name = var.resource_group_name
 
   # Public access
-  public_network_access_enabled = false
+  public_network_access_enabled = true
   
   # Service plan pull from above
   service_plan_id = azurerm_service_plan.travel_advisor_plan.id
@@ -36,7 +36,12 @@ resource "azurerm_linux_function_app" "travel-advisor-data-analyzer" {
 
   # Do not change github actions settings
   lifecycle {
-    ignore_changes = [ app_settings ]
+    ignore_changes = [
+      app_settings["WEBSITE_RUN_FROM_PACKAGE"],
+      app_settings["WEBSITE_CONTENTAZUREFILECONNECTIONSTRING"],
+      app_settings["WEBSITE_CONTENTSHARE"],
+      app_settings["WEBSITE_ENABLE_SYNC_UPDATE_SITE"]
+    ]
   }
 
   # Environment settings for connections
@@ -70,7 +75,7 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
   resource_group_name = var.resource_group_name
 
   # Public access
-  public_network_access_enabled = false
+  public_network_access_enabled = true
 
   # Service plan pull from above
   service_plan_id = azurerm_service_plan.travel_advisor_plan.id
@@ -87,7 +92,12 @@ resource "azurerm_linux_function_app" "travel-advisor-data-collector" {
 
   # Do not change github actions settings
   lifecycle {
-    ignore_changes = [ app_settings ]
+    ignore_changes = [
+      app_settings["WEBSITE_RUN_FROM_PACKAGE"],
+      app_settings["WEBSITE_CONTENTAZUREFILECONNECTIONSTRING"],
+      app_settings["WEBSITE_CONTENTSHARE"],
+      app_settings["WEBSITE_ENABLE_SYNC_UPDATE_SITE"]
+    ]
   }
 
   # Environment settings for connections
@@ -133,12 +143,18 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
   # Wait for service plan
   depends_on = [
     azurerm_service_plan.travel_advisor_plan,
-    azurerm_storage_account.travel_advisor_account
+    azurerm_storage_account.travel_advisor_account,
+    azurerm_linux_function_app.travel-advisor-data-analyzer,
   ]
 
   # Do not change github actions settings
   lifecycle {
-    ignore_changes = [ app_settings ]
+    ignore_changes = [
+      app_settings["WEBSITE_RUN_FROM_PACKAGE"],
+      app_settings["WEBSITE_CONTENTAZUREFILECONNECTIONSTRING"],
+      app_settings["WEBSITE_CONTENTSHARE"],
+      app_settings["WEBSITE_ENABLE_SYNC_UPDATE_SITE"]
+    ]
   }
   
   # Environment settings for connections
@@ -152,6 +168,7 @@ resource "azurerm_linux_function_app" "travel-advisor-webapp" {
     # Env variables for functions
     "AzureWebJobsStorage" = azurerm_storage_account.travel_advisor_account.primary_connection_string,
     "QUEUE_NAME" = azurerm_storage_queue.travel_advisor_queue.name
+    "ANALYZER_HOST" = azurerm_linux_function_app.travel-advisor-data-analyzer.default_hostname
   }
 
   # Site config - set python version 3.11
