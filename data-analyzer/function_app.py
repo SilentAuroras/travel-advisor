@@ -8,7 +8,7 @@ import azure.functions as func
 from azure.cosmos import CosmosClient
 
 # Define Function
-app = func.FunctionApp()
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 # Pull database connections from Function env variables
 DATABASE_NAME = os.getenv("DATABASE_NAME")
@@ -22,8 +22,11 @@ def get_table(req: func.HttpRequest) -> func.HttpResponse:
     # Parse month from parameter
     month = req.route_params.get("month")
 
+    # Cast
+    month = int(month)
+
     # Check type for month and in proper range
-    if type(month) is not int or (month not in range(1, 12)):
+    if type(month) is not int or (month not in range(1, 13)):
 
         # Log error
         logging.error(f"Data analyzer error - invalid month from queue: {month}")
@@ -45,7 +48,7 @@ def get_table(req: func.HttpRequest) -> func.HttpResponse:
     try:
 
         # Read item using month as key
-        record = cosmos_container.read_item(item=month, partition_key=month)
+        record = cosmos_container.read_item(item=str(month), partition_key=month)
 
         # Logging
         logging.info(f"Data analyzer successfully read from cosmos")

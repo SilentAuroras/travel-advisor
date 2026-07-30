@@ -56,24 +56,35 @@ def submit(req: func.HttpRequest, msg: func.Out[str]) -> func.HttpResponse:
         <html>
             <head></head>
             <body>
+                Showing statistics for Tokyo
+                <br><br>
                 You selected the month: {payload["month"]}
-                
+                <br>
                 Statistics:
+                <br><br>
                 <table>
                     <tr>
-                        <th>month</th>
-                        <th>holiday_str</th>
-                        <th>monthly_weather.avg_daily_temperature_2m_min</th>
-                        <th>monthly_weather.avg_daily_temperature_2m_max</th>
-                        <th>monthly_weather.avg_daily_daylight_duration</th>
-                        <th>monthly_weather.avg_daily_precipitation_sum</th>
+                        <th>Month</th>
+                        <th>{payload["month"]}</th>
                     </tr>
                     <tr>
-                        <th>{payload["month"]}</th>
+                        <th>Holidays</th>
                         <th>{payload["holiday_str"]}</th>
+                    </tr>
+                    <tr>
+                        <th>Daily Temperature Min (Celsius)</th>
                         <th>{payload["monthly_weather.avg_daily_temperature_2m_min"]}</th>
+                    </tr>
+                    <tr>
+                        <th>Daily Temperature Max (Celsius)</th>
                         <th>{payload["monthly_weather.avg_daily_temperature_2m_max"]}</th>
+                    </tr>
+                    <tr>
+                        <th>Average Daylight (Hours)</th>
                         <th>{payload["monthly_weather.avg_daily_daylight_duration"]}</th>
+                    </tr>
+                    <tr>
+                        <th>Average Daily Precipitation</th>
                         <th>{payload["monthly_weather.avg_daily_precipitation_sum"]}</th>
                     </tr>
                 </table>
