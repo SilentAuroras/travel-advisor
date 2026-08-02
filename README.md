@@ -1,4 +1,4 @@
-# Japan Travel Advisor
+# Travel Advisor
 Learning project to provide high-level travel considerations for Japan.
 
 ## Project Overview
