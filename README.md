@@ -13,8 +13,61 @@ This repository create the following:
 - `data-analyzer/` - Data analyzer script for combining travel considerations
 - `tests/` - Unit tests for all modules
 
-Rough architecture is as follows:
-![architecture](screenshots/project_architecture.png)
+## Architecture
+```mermaid
+graph TB
+    subgraph Azure["Azure"]
+        subgraph Compute["Compute"]
+            Webapp["Webapp<br/>(Function App)"]
+            Collector["Collector<br/>(Function App)"]
+            Analyzer["Analyzer<br/>(Function App)"]
+        end
+        subgraph Storage["Storage"]
+            Queue["Queue Storage"]
+            CosmosDB["Cosmos DB"]
+        end
+    end
+    subgraph External["External APIs"]
+        HolidayAPI["Holiday Data<br/>(Static List)"]
+        WeatherAPI["Weather API<br/>(Open-Meteo)"]
+    end
+    
+    User["User"]
+    User -->|HTTP| Webapp
+    Webapp -->|POST month| Queue
+    Queue -->|Trigger| Collector
+    Collector -->|Query| HolidayAPI
+    Collector -->|Query| WeatherAPI
+    Collector -->|Write| CosmosDB
+    Webapp -->|Query| Analyzer
+    Analyzer -->|Read| CosmosDB
+    Analyzer -->|JSON Response| Webapp
+    Webapp -->|HTML| User
+```
+
+## Sequence Diagram
+```mermaid
+sequenceDiagram
+    participant User as User Form
+    participant Queue as Queue
+    participant Collector as Collector
+    participant HolidayAPI as Holiday Consumer
+    participant WeatherAPI as Weather Consumer
+    participant CosmosDB as Cosmos DB
+    participant Analyzer as Analyzer
+
+    User->>Queue: selects month
+    Queue->>Collector: message queue trigger
+    Collector->>HolidayAPI: call
+    HolidayAPI-->>Collector: returns string
+    Collector->>WeatherAPI: call
+    WeatherAPI-->>Collector: returns dict
+    Collector->>CosmosDB: writes combined record
+    User->>Analyzer: requests data
+    Analyzer->>CosmosDB: retrieves from DB
+    CosmosDB-->>Analyzer: returns dataframe
+    Analyzer-->>User: returns JSON
+```
 
 ## Prerequisites
 - Python 3.11+
