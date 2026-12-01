@@ -14,36 +14,7 @@ This repository create the following:
 - `tests/` - Unit tests for all modules
 
 ## Architecture
-```mermaid
-graph TB
-    subgraph Azure["Azure"]
-        subgraph Compute["Compute"]
-            Webapp["Webapp<br/>(Function App)"]
-            Collector["Collector<br/>(Function App)"]
-            Analyzer["Analyzer<br/>(Function App)"]
-        end
-        subgraph Storage["Storage"]
-            Queue["Queue Storage"]
-            CosmosDB["Cosmos DB"]
-        end
-    end
-    subgraph External["External APIs"]
-        HolidayAPI["Holiday Data<br/>(Static List)"]
-        WeatherAPI["Weather API<br/>(Open-Meteo)"]
-    end
-    
-    User["User"]
-    User -->|HTTP| Webapp
-    Webapp -->|POST month| Queue
-    Queue -->|Trigger| Collector
-    Collector -->|Query| HolidayAPI
-    Collector -->|Query| WeatherAPI
-    Collector -->|Write| CosmosDB
-    Webapp -->|Query| Analyzer
-    Analyzer -->|Read| CosmosDB
-    Analyzer -->|JSON Response| Webapp
-    Webapp -->|HTML| User
-```
+![architecture](screenshots/architecture.png)
 
 ## Sequence Diagram
 ```mermaid
